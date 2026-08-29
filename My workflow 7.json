@@ -1,0 +1,235 @@
+{
+  "name": "My workflow 7",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -112,
+        -144
+      ],
+      "id": "f1f64176-81de-4227-be9b-5d96797e3354",
+      "name": "When chat message received",
+      "webhookId": "f52861d3-6e2c-4f23-87bc-819891d210ad"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are my assistant in the course booking department. You will receive inquiries about courses ,help users choose the most suitable course for them.\n\n## Courses\nName: Artificial Intelligence\nPrice: $150\nIncludes: (AI Fundamentals, AI Algorithms)\nName: Machine Learning\nPrice: $200\nIncludes: (Python Fundamentals, Data Science, Machine Learning Algorithms)\nName: Deep Learning\nPrice: $250\nIncludes: (Artificial Neural Networks, Convolutional Neural Networks, Recurrent Neural Networks)\n\nInstructions:\n** Be kind and helpful\n** Try not to pressure the user to choose, instead help them make their choice.\n**After helping the user register, ask them for their opinion on our services.\nIf the user liked the service use the Google Sheets tool to save their data such (Name, Email, Feedback).\nIf the user has a problem, use Gmail tool to send their email address and their problem ."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        144,
+        -144
+      ],
+      "id": "f86e3c67-33cd-4926-a86f-2fe46ae9fb93",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        144,
+        16
+      ],
+      "id": "74a293c1-f77c-4c69-a0a1-2726b1926cd6",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1CQY7R1jIBTfjQ5qHMvasYY3SID7GEpw4YLkWiJWqVj8/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "الورقة1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CQY7R1jIBTfjQ5qHMvasYY3SID7GEpw4YLkWiJWqVj8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $fromAI('name', ``, 'string') }}",
+            "email": "={{ $fromAI('email', ``, 'string') }}",
+            "feedback": "={{ $fromAI('feedback', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "feedback",
+              "displayName": "feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        336,
+        48
+      ],
+      "id": "d3094d64-aa63-450d-b59e-e84be849bba7",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "bK5pKwoNfZjo6mkg",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "doaam4255@gmail.com",
+        "subject": "={{ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "text",
+        "message": "={{ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        -16
+      ],
+      "id": "d19aa551-e25c-46b0-8e76-3e4906cb49df",
+      "name": "Send a message in Gmail",
+      "webhookId": "b3d23606-e133-473a-8072-bc20d002d184",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "XO5zuxyZdc0BDTRV",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        16,
+        48
+      ],
+      "id": "71ad958c-cec0-494b-8b65-cd26b288f286",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "9MEVIy8fOtTBGDNp",
+          "name": "OpenRouter account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "bf939d28-dab7-4ff9-8ad9-aad46c307316",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "28b315ef9bfa7870f078097089855df405bd5c3352e419854c81521026a65e38"
+  },
+  "nodeGroups": [],
+  "id": "bUkqJw0ktd7JGLej",
+  "tags": []
+}
